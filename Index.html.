@@ -1,0 +1,343 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#030914">
+<title>J.A.R.V.I.S. AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#030914;color:#d9f6ff;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ min-height:100vh;overflow-x:hidden;
+ background-image:
+ radial-gradient(ellipse at 50% 35%,#07304b 0%,transparent 55%),
+ linear-gradient(140deg,#020711,#061522 60%,#020711);
+}
+header{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:18px 20px;border-bottom:1px solid #1b5970;
+ background:#04101bdc;position:sticky;top:0;z-index:5;
+ backdrop-filter:blur(12px)
+}
+.brand{font-size:20px;letter-spacing:4px;font-weight:800}
+.brand small{display:block;font-size:9px;color:#65b8d2;letter-spacing:2px;margin-top:4px}
+.status{font-size:10px;color:#6df6c2;letter-spacing:1px}
+.status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#55ffc0;margin-right:6px;box-shadow:0 0 10px #55ffc0}
+main{max-width:760px;margin:auto;padding:28px 17px 40px}
+.intro{text-align:center}
+.eyebrow{font-size:10px;letter-spacing:4px;color:#53b9e8}
+h1{font-size:clamp(28px,7vw,46px);margin:12px 0 5px;letter-spacing:2px}
+h1 span{color:#55cfff;text-shadow:0 0 22px #008bc9}
+.sub{color:#83aebd;font-size:13px}
+.reactor-area{
+ height:300px;display:flex;align-items:center;justify-content:center;
+ position:relative;margin:10px auto 20px;max-width:390px;
+}
+.reactor{
+ width:160px;height:160px;border-radius:50%;position:relative;
+ display:grid;place-items:center;
+ background:radial-gradient(circle,#b9faff 0%,#4ad8ff 8%,#087bb4 22%,#062c4d 43%,#03101d 62%);
+ box-shadow:0 0 25px #16cfff,0 0 65px #007ab7,0 0 120px #00558b;
+ animation:pulse 3s ease-in-out infinite;
+}
+.reactor:before,.reactor:after{
+ content:"";position:absolute;border-radius:50%;
+ border:2px solid #3bd8ff;inset:-18px;
+ border-left-color:transparent;border-right-color:transparent;
+ animation:spin 7s linear infinite;
+}
+.reactor:after{inset:-34px;border-color:#1b87b8;border-top-color:transparent;border-bottom-color:transparent;animation:spin 11s linear infinite reverse}
+.core{width:37px;height:37px;border-radius:50%;background:#d9ffff;box-shadow:0 0 20px white,0 0 45px #28cfff}
+.ring{
+ position:absolute;border:1px solid #1b9cc9;border-radius:50%;
+ width:250px;height:250px;animation:spin 18s linear infinite;
+}
+.ring:before{content:"";position:absolute;width:9px;height:9px;background:#a5f4ff;border-radius:50%;top:24px;left:40px;box-shadow:0 0 15px #48dfff}
+.ring.two{width:290px;height:190px;transform:rotateX(65deg);animation:spin 13s linear infinite reverse;border-color:#287eaa}
+.ring.three{width:220px;height:280px;transform:rotateY(65deg);animation:spin 16s linear infinite;border-color:#185a81}
+.reactor-label{position:absolute;bottom:0;font-size:10px;letter-spacing:4px;color:#5cc7e8}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{filter:brightness(1.35);transform:scale(1.04)}}
+.panel{
+ border:1px solid #18516b;border-radius:17px;
+ background:linear-gradient(145deg,#071b2aee,#030d18f2);
+ box-shadow:0 0 35px #0074a51c;padding:18px;
+}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.panel-head h2{font-size:17px;margin:5px 0}
+.live{font-size:10px;color:#5cffc0;border:1px solid #1b876a;padding:6px 10px;border-radius:20px}
+#chat{
+ height:250px;overflow-y:auto;padding:10px 3px;
+ border-top:1px solid #164055;border-bottom:1px solid #164055;
+}
+.msg{margin:12px 0;padding:12px 14px;border-radius:12px;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+.msg b{display:block;font-size:10px;letter-spacing:2px;margin-bottom:5px;color:#58cfff}
+.jarvis{background:#0b2939;border-left:2px solid #38caff;margin-right:12px}
+.user{background:#102b36;border-right:2px solid #55ffc0;margin-left:35px}
+.user b{color:#65ffc5;text-align:right}
+form{margin-top:15px}
+textarea{
+ width:100%;resize:vertical;min-height:55px;max-height:140px;
+ border:1px solid #22556a;border-radius:12px;padding:14px;
+ background:#020b14;color:white;font:inherit;outline:none;
+}
+textarea:focus{border-color:#39cfff;box-shadow:0 0 12px #008bc933}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button,select{
+ border:1px solid #28617a;background:#0b2637;color:#c9f5ff;
+ border-radius:10px;padding:12px;font-weight:650;font-size:12px;
+}
+button{cursor:pointer}
+button:active{transform:scale(.97)}
+.send{background:#087ca9;border-color:#22b9eb;color:white;flex:1}
+#mic.listening{background:#8c263c;border-color:#ff6b88}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.tools button{flex:1}
+.settings{
+ margin-top:15px;padding:15px;border:1px solid #17465d;
+ border-radius:12px;background:#061522;display:none
+}
+.settings input{
+ width:100%;padding:12px;border-radius:9px;border:1px solid #28546a;
+ background:#020a12;color:white;margin:8px 0
+}
+.settings p{font-size:12px;color:#91b7c5;line-height:1.5}
+footer{text-align:center;color:#47788b;font-size:10px;letter-spacing:2px;padding:20px}
+@media(max-width:420px){
+ .reactor-area{height:270px}
+ .reactor{width:135px;height:135px}
+ .ring{width:220px;height:220px}
+ .ring.two{width:250px;height:170px}
+ .controls button,.controls select{flex:1}
+}
+</style>
+</head>
+
+<body>
+<header>
+ <div class="brand">J.A.R.V.I.S.<small>PERSONAL AI SYSTEM</small></div>
+ <div class="status"><i></i> ONLINE</div>
+</header>
+
+<main>
+ <section class="intro">
+  <p class="eyebrow">STARK INDUSTRIES · INTERFACE</p>
+  <h1>GOOD DAY.<br><span>HOW CAN I HELP?</span></h1>
+  <p class="sub">Dein persönlicher digitaler Assistent</p>
+
+  <div class="reactor-area">
+   <div class="ring"></div>
+   <div class="ring two"></div>
+   <div class="ring three"></div>
+   <div class="reactor"><div class="core"></div></div>
+   <div class="reactor-label">ARC REACTOR · ACTIVE</div>
+  </div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-head">
+   <div><p class="eyebrow">NEURAL INTERFACE</p><h2>JARVIS ASSISTANT</h2></div>
+   <span class="live">SYSTEM READY</span>
+  </div>
+
+  <div id="chat" aria-live="polite">
+   <div class="msg jarvis">
+    <b>J.A.R.V.I.S.</b>
+    Guten Tag. Alle visuellen Systeme sind aktiv. Wie kann ich Ihnen behilflich sein?
+   </div>
+  </div>
+
+  <form id="form">
+   <textarea id="message" placeholder="Schreibe eine Nachricht an JARVIS..." required></textarea>
+   <div class="controls">
+    <button type="button" id="mic">🎙 Sprechen</button>
+    <select id="language" aria-label="Sprache">
+     <option value="de-DE">Deutsch</option>
+     <option value="en-US">English</option>
+     <option value="fr-FR">Français</option>
+     <option value="es-ES">Español</option>
+     <option value="it-IT">Italiano</option>
+     <option value="tr-TR">Türkçe</option>
+    </select>
+    <button class="send" type="submit">SENDEN ➤</button>
+   </div>
+  </form>
+
+  <div class="tools">
+   <button type="button" id="speak">🔊 Stimme AN</button>
+   <button type="button" id="clear">🗑 Chat löschen</button>
+   <button type="button" id="settingsBtn">⚙ Einstellungen</button>
+  </div>
+
+  <div class="settings" id="settings">
+   <b>KI-Verbindung</b>
+   <p>Hier kannst du später die Adresse deines eigenen KI-Backends eintragen. Ohne Backend funktioniert zunächst die Oberfläche mit einfachen lokalen Antworten und Sprachfunktionen.</p>
+   <label for="apiUrl">Backend-Adresse</label>
+   <input id="apiUrl" type="url" placeholder="https://dein-backend.example.com/chat">
+   <button type="button" id="saveUrl">Adresse speichern</button>
+   <p>Wichtig: Niemals einen geheimen API-Schlüssel in diese Webseite oder in ein öffentliches GitHub-Repository eintragen.</p>
+  </div>
+ </section>
+</main>
+
+<footer>J.A.R.V.I.S. · PERSONAL INTELLIGENCE INTERFACE · V1.0</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const form=document.getElementById("form");
+const input=document.getElementById("message");
+const language=document.getElementById("language");
+const mic=document.getElementById("mic");
+const speakButton=document.getElementById("speak");
+let voiceEnabled=true;
+let recognition=null;
+
+function addMessage(who,text){
+ const div=document.createElement("div");
+ div.className="msg "+(who==="J.A.R.V.I.S."?"jarvis":"user");
+ const name=document.createElement("b");
+ name.textContent=who;
+ const content=document.createElement("div");
+ content.textContent=text;
+ div.append(name,content);
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!voiceEnabled || !("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);
+ utterance.lang=language.value;
+ utterance.rate=0.94;
+ utterance.pitch=1.05;
+ const voices=speechSynthesis.getVoices();
+ const matching=voices.find(v=>v.lang.toLowerCase()===language.value.toLowerCase());
+ if(matching) utterance.voice=matching;
+ speechSynthesis.speak(utterance);
+}
+
+function localReply(text){
+ const t=text.toLowerCase();
+ if(/hallo|guten tag|hi\b|hey/.test(t))
+  return "Guten Tag. Schön, dass Sie da sind. Wie kann ich Ihnen helfen?";
+ if(/wie heißt du|wer bist du|dein name/.test(t))
+  return "Mein Name ist JARVIS. Ich bin Ihr persönlicher digitaler Assistent.";
+ if(/uhrzeit|wie spät/.test(t))
+  return "Die aktuelle Uhrzeit auf diesem Gerät ist "+new Date().toLocaleTimeString(language.value)+".";
+ if(/datum|welcher tag|heute/.test(t))
+  return "Heute ist "+new Date().toLocaleDateString(language.value,{dateStyle:"full"})+".";
+ if(/danke/.test(t))
+  return "Sehr gerne. Ich stehe jederzeit zu Ihren Diensten.";
+ if(/witz/.test(t))
+  return "Warum können Computer so gut rechnen? Weil sie immer einen guten Prozessor haben.";
+ if(/hilfe|was kannst du/.test(t))
+  return "Ich kann hier Nachrichten anzeigen, die Uhrzeit und das Datum nennen und mit der Sprachfunktion arbeiten. Für echte KI-Antworten muss noch ein sicheres KI-Backend verbunden werden.";
+ return "Ihre Nachricht ist angekommen. Meine Benutzeroberfläche funktioniert bereits. Für intelligente Antworten auf beliebige Fragen verbinden wir als nächsten Schritt ein KI-Backend.";
+}
+
+async function getReply(text){
+ const url=localStorage.getItem("jarvisBackend");
+ if(url){
+  try{
+   const response=await fetch(url,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:text,language:language.value})
+   });
+   if(!response.ok) throw new Error("Backend-Fehler");
+   const data=await response.json();
+   if(data.reply) return data.reply;
+   throw new Error("Keine Antwort erhalten");
+  }catch(e){
+   return "Die Verbindung zum KI-Backend ist fehlgeschlagen. Bitte überprüfe die Backend-Adresse und den Server.";
+  }
+ }
+ return localReply(text);
+}
+
+form.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage("DU",text);
+ input.value="";
+ const waiting=document.createElement("div");
+ waiting.className="msg jarvis";
+ waiting.textContent="JARVIS verarbeitet die Anfrage...";
+ chat.appendChild(waiting);
+ chat.scrollTop=chat.scrollHeight;
+ const reply=await getReply(text);
+ waiting.remove();
+ addMessage("J.A.R.V.I.S.",reply);
+ speak(reply);
+});
+
+document.getElementById("clear").addEventListener("click",()=>{
+ chat.innerHTML="";
+ addMessage("J.A.R.V.I.S.","Der Chat wurde zurückgesetzt. Ich bin bereit.");
+});
+
+document.getElementById("settingsBtn").addEventListener("click",()=>{
+ const panel=document.getElementById("settings");
+ panel.style.display=panel.style.display==="block"?"none":"block";
+});
+
+document.getElementById("saveUrl").addEventListener("click",()=>{
+ const url=document.getElementById("apiUrl").value.trim();
+ if(url){
+  try{
+   new URL(url);
+   localStorage.setItem("jarvisBackend",url);
+   alert("Backend-Adresse gespeichert.");
+  }catch(e){alert("Bitte eine gültige URL eingeben.");}
+ }else{
+  localStorage.removeItem("jarvisBackend");
+  alert("Backend-Adresse entfernt.");
+ }
+});
+
+speakButton.addEventListener("click",()=>{
+ voiceEnabled=!voiceEnabled;
+ speakButton.textContent=voiceEnabled?"🔊 Stimme AN":"🔇 Stimme AUS";
+ if(!voiceEnabled && "speechSynthesis" in window) speechSynthesis.cancel();
+});
+
+mic.addEventListener("click",()=>{
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  addMessage("J.A.R.V.I.S.","Spracherkennung wird in diesem Browser nicht unterstützt. Bitte verwende die Texteingabe.");
+  return;
+ }
+ if(recognition){recognition.stop();return;}
+ recognition=new SpeechRecognition();
+ recognition.lang=language.value;
+ recognition.interimResults=false;
+ recognition.onstart=()=>{mic.classList.add("listening");mic.textContent="🔴 Höre zu...";};
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  form.requestSubmit();
+ };
+ recognition.onerror=()=>addMessage("J.A.R.V.I.S.","Die Mikrofonerkennung konnte nicht gestartet werden. Bitte prüfe die Mikrofonberechtigung.");
+ recognition.onend=()=>{
+  mic.classList.remove("listening");
+  mic.textContent="🎙 Sprechen";
+  recognition=null;
+ };
+ recognition.start();
+});
+
+language.addEventListener("change",()=>{
+ if(recognition) recognition.stop();
+});
+
+if("serviceWorker" in navigator && location.protocol.startsWith("https")){
+ // Ein Service Worker wird später für die Offline-Installation ergänzt.
+}
+</script>
+</body>
+</html>
